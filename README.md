@@ -17,10 +17,10 @@ A birthday card in code: an envelope opens to a message, then a bouquet of red c
 3. Tap **Make a wish** for the cake. Blow into the mic or tap to put out all 19 candles.
 4. Confetti, then a gift box. Tap it to read the message.
 
-## Keep it closed until her birthday (optional)
-Share the link with an unlock time and the card stays locked behind a countdown until then:
-`https://jrgmendoza-bc.github.io/Happy-Birthday-Ace-/?unlock=2026-12-20T00:00`
-(use her real birthday date and time, in the viewer's local time).
+## Locked until her birthday
+The card shows a countdown until **December 6, 2026, 00:00 (Philippine time)** and opens by itself at that moment.
+To preview it before then, add `?preview` to the link: `https://jrgmendoza-bc.github.io/Happy-Birthday-Ace-/?preview`
+(You can also test another unlock time with `?unlock=2026-12-20T00:00:00+08:00`.)
 
 ## Run it
 Open `index.html` in any browser.
