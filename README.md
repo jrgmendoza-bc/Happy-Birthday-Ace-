@@ -11,6 +11,17 @@ A birthday card in code: an envelope opens to a message, then a bouquet of red c
 - Drag to spin 360°, pinch or scroll to zoom
 - Drawn entirely in code with the Canvas 2D API, no libraries
 
+## The surprise
+1. Tap the envelope. It opens to the birthday card and plays a soft piano waltz.
+2. The bouquet grows and blooms, with a glowing "19" floating above it.
+3. Tap **Make a wish** for the cake. Blow into the mic or tap to put out all 19 candles.
+4. Confetti, then a gift box. Tap it to read the message.
+
+## Keep it closed until her birthday (optional)
+Share the link with an unlock time and the card stays locked behind a countdown until then:
+`https://jrgmendoza-bc.github.io/Happy-Birthday-Ace-/?unlock=2026-12-20T00:00`
+(use her real birthday date and time, in the viewer's local time).
+
 ## Run it
 Open `index.html` in any browser.
 
