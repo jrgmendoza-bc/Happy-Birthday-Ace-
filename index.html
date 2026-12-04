@@ -797,15 +797,26 @@ let bouquetT=-1;
   }
   cake.addEventListener('pointerdown',e=>{if(burst)return;const d=Math.min(devicePixelRatio||1,2);blow(3,e.clientX*d,e.clientY*d)});
   function listen(){
-    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return;
-    navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false}}).then(st=>{
-      const AC=window.AudioContext||window.webkitAudioContext,mc=new AC(),an=mc.createAnalyser();an.fftSize=512;mc.createMediaStreamSource(st).connect(an);mic={stream:st,an,ctx:mc,buf:new Uint8Array(512)};
-    }).catch(()=>{});
+    const md=navigator.mediaDevices;
+    if(!md||!md.getUserMedia||!window.isSecureContext){sub.textContent='Tap the candles to blow them out';return}
+    sub.textContent='Allow the microphone, then blow on the candles. Or just tap.';
+    md.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}}).then(st=>{
+      const AC=window.AudioContext||window.webkitAudioContext,mc=new AC();
+      try{mc.resume()}catch(_){}
+      const an=mc.createAnalyser();an.fftSize=1024;an.smoothingTimeConstant=.2;mc.createMediaStreamSource(st).connect(an);
+      mic={stream:st,an,ctx:mc,buf:new Float32Array(1024),base:0,n:0,t:0};
+      sub.textContent='Blow on the candles… or tap them';
+    }).catch(()=>{sub.textContent='No mic? No problem. Tap the candles to blow them out'});
   }
+  function level(){mic.an.getFloatTimeDomainData(mic.buf);let s=0;for(let i=0;i<mic.buf.length;i++)s+=mic.buf[i]*mic.buf[i];return Math.sqrt(s/mic.buf.length)}
   function loop(ts){
     if(!running)return;const t=ts/1000,dt=Math.min(.05,lastT?t-lastT:.016);lastT=t;
-    if(mic&&!burst){mic.an.getByteTimeDomainData(mic.buf);let m=0;for(let i=0;i<mic.buf.length;i++)m=Math.max(m,Math.abs(mic.buf[i]-128)/128);
-      if(m>.32){micHold+=dt;if(micHold>.12){blow(2);micHold=.02}}else micHold=Math.max(0,micHold-dt)}
+    if(mic&&!burst){
+      if(mic.ctx.state==='suspended'){try{mic.ctx.resume()}catch(_){}}
+      const lv=level();mic.t+=dt;
+      if(mic.t<.9){mic.base=Math.max(mic.base*.9,lv)}                        // learn the room noise first
+      else if(lv>Math.max(mic.base*2.2,mic.base+.03)){micHold+=dt;if(micHold>.1){blow(2);micHold=.02}}
+      else micHold=Math.max(0,micHold-dt)}
     x.clearRect(0,0,w,h);drawCake();drawCandles(t,dt);
     for(let i=smoke.length-1;i>=0;i--){const s=smoke[i];s.x+=s.vx*dt;s.y+=s.vy*dt;s.r+=6*u*dt;s.a-=.45*dt;if(s.a<=0){smoke.splice(i,1);continue}x.fillStyle=`rgba(210,210,220,${s.a*.5})`;x.beginPath();x.arc(s.x,s.y,s.r,0,6.2832);x.fill()}
     for(let i=confetti.length-1;i>=0;i--){const c=confetti[i];c.vy+=620*u*dt;c.vx*=.992;c.x+=c.vx*dt;c.y+=c.vy*dt;c.r+=c.vr*dt;if(c.y>h+30){confetti.splice(i,1);continue}
