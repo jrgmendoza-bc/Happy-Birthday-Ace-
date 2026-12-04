@@ -53,6 +53,7 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;-webkit-tap-
 #cakecv{position:absolute;inset:0;width:100%;height:100%}
 #cake .msg{position:absolute;top:max(9vh,50px);left:0;right:0;text-align:center;color:#f6e2b0;font:400 clamp(24px,7vw,34px)/1.2 'Snell Roundhand','Brush Script MT','Segoe Script',Georgia,cursive;transition:opacity .8s}
 #cake .sub{position:absolute;bottom:max(10vh,60px);left:0;right:0;text-align:center;color:#ffffff90;font:500 13px/1.5 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;transition:opacity .6s;animation:hint 2s ease-in-out infinite}
+#cake .meter{position:absolute;bottom:max(7vh,44px);left:50%;width:120px;height:4px;margin-left:-60px;background:#ffffff20;border-radius:4px;overflow:hidden;opacity:0;transition:opacity .5s}#cake .meter.on{opacity:1}#cake .meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e8c25a,#ff5a3c)}
 #gift{position:fixed;inset:0;z-index:16;background:#000a;backdrop-filter:blur(3px);display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity 1.2s}
 #gift.show{opacity:1;pointer-events:auto}
 #gift .box{position:relative;width:150px;height:130px;cursor:pointer;transition:opacity .6s,transform .8s}
@@ -82,7 +83,7 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden;-webkit-tap-
 </style>
 <canvas id="cv"></canvas>
 <button id="wish">Make a wish 🎂</button>
-<div id="cake"><canvas id="cakecv"></canvas><div class="msg" id="cmsg">Make a wish, Ace…</div><div class="sub" id="csub">Blow into your mic, or tap to blow out the candles</div></div>
+<div id="cake"><canvas id="cakecv"></canvas><div class="msg" id="cmsg">Make a wish, Ace…</div><div class="meter" id="meter"><i></i></div><div class="sub" id="csub">Blow into your mic, or tap to blow out the candles</div></div>
 <div id="gift"><div class="box" id="gbox"><div class="bd"></div><div class="lid"></div><div class="bow"><i></i><i></i></div></div><div class="gh">Tap to open your gift</div>
 <div class="note"><h2>You're the best little sister I ever had,</h2><p>We love you, Ace ♥</p><p class="sig">-Ryan M.</p><button id="replay">↻ Replay</button></div></div>
 <div id="env" role="button" aria-label="Open the card"><div class="scene">
@@ -805,7 +806,7 @@ let bouquetT=-1;
       try{mc.resume()}catch(_){}
       const an=mc.createAnalyser();an.fftSize=1024;an.smoothingTimeConstant=.2;mc.createMediaStreamSource(st).connect(an);
       mic={stream:st,an,ctx:mc,buf:new Float32Array(1024),base:0,n:0,t:0};
-      sub.textContent='Blow on the candles… or tap them';
+      sub.textContent='Blow on the candles… or tap them';document.getElementById('meter').classList.add('on');
     }).catch(()=>{sub.textContent='No mic? No problem. Tap the candles to blow them out'});
   }
   function level(){mic.an.getFloatTimeDomainData(mic.buf);let s=0;for(let i=0;i<mic.buf.length;i++)s+=mic.buf[i]*mic.buf[i];return Math.sqrt(s/mic.buf.length)}
@@ -813,7 +814,7 @@ let bouquetT=-1;
     if(!running)return;const t=ts/1000,dt=Math.min(.05,lastT?t-lastT:.016);lastT=t;
     if(mic&&!burst){
       if(mic.ctx.state==='suspended'){try{mic.ctx.resume()}catch(_){}}
-      const lv=level();mic.t+=dt;
+      const lv=level();mic.t+=dt;document.querySelector('#meter i').style.width=Math.min(100,lv*600)+'%';
       if(mic.t<.9){mic.base=Math.max(mic.base*.9,lv)}                        // learn the room noise first
       else if(lv>Math.max(mic.base*2.2,mic.base+.03)){micHold+=dt;if(micHold>.1){blow(2);micHold=.02}}
       else micHold=Math.max(0,micHold-dt)}
